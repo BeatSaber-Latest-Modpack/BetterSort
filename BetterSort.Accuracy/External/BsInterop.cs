@@ -60,7 +60,11 @@ namespace BetterSort.Accuracy.External {
       BSEvents.levelCleared -= DispatchWithAccuracy;
     }
 
+#if NOT_BEFORE_1_47_0
+    private void DispatchWithAccuracy(StandardLevelScenesTransitionSetupData arg1, LevelCompletionResults result) {
+#else
     private void DispatchWithAccuracy(StandardLevelScenesTransitionSetupDataSO arg1, LevelCompletionResults result) {
+#endif
       try {
         DispatchAccuracy(result);
       }
@@ -76,7 +80,11 @@ namespace BetterSort.Accuracy.External {
         return;
       }
 
-#if NOT_BEFORE_1_36_2
+#if NOT_BEFORE_1_47_0
+      var level = setup.beatmapLevel;
+      string? mode = setup.beatmapKey.characteristic.SerializedName();
+      string serializedDiff = setup.beatmapKey.difficulty.SerializedName();
+#elif NOT_BEFORE_1_36_2
       var level = setup.beatmapLevel;
       string? mode = setup.beatmapKey.beatmapCharacteristic.serializedName;
       string serializedDiff = setup.beatmapKey.difficulty.SerializedName();
@@ -109,7 +117,11 @@ namespace BetterSort.Accuracy.External {
       }
 
       int maxMultiplied = ScoreModel.ComputeMaxMultipliedScoreForBeatmap(transformed);
+#if NOT_BEFORE_1_47_0
+      double accuracy = (double)result.score.multiplied / maxMultiplied;
+#else
       double accuracy = (double)result.multipliedScore / maxMultiplied;
+#endif
       bool isFailed = setup.gameplayModifiers.noFailOn0Energy && result.energy == 0;
       double modifiedAccuracy = accuracy * (isFailed ? 0.5 : 1);
 

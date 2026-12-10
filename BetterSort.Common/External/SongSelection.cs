@@ -67,7 +67,20 @@ namespace BetterSort.Common.External {
 
       var diff = difficulty.ToGameDifficulty() ?? BeatmapDifficulty.ExpertPlus;
 
-#if NOT_BEFORE_1_36_2
+#if NOT_BEFORE_1_47_0
+
+      var levelCharacteristics = preview.Preview.GetCharacteristics(GameplayType.BeatSaber);
+      int typeIndex = Array.FindIndex(levelCharacteristics, x => x.SerializedName() == type);
+      if (typeIndex < 0) {
+        var characteristics = levelCharacteristics.Select(x => x.SerializedName()).ToList();
+        logger.Warn($"BeatmapCharacteristic {type} not found in {string.Join(", ", characteristics)}. Quit.");
+        return;
+      }
+
+      playerData.playerData.SetLastSelectedBeatmapCharacteristic(levelCharacteristics[typeIndex]);
+      playerData.playerData.SetLastSelectedBeatmapDifficulty(diff);
+      ReflectionUtil.InvokeMethod<object, StandardLevelDetailViewController>(levelDetailViewController, "ShowOwnedContent", []);
+#elif NOT_BEFORE_1_36_2
 
       var sameType = preview.Preview.GetCharacteristics().FirstOrDefault(x => x.serializedName == type);
       if (sameType == null) {

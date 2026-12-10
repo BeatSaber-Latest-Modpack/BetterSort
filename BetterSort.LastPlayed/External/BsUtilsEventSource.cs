@@ -43,7 +43,11 @@ namespace BetterSort.LastPlayed.External {
         return;
       }
 
-#if NOT_BEFORE_1_36_2
+#if NOT_BEFORE_1_47_0
+      var preview = setup.beatmapLevel;
+      string characteristic = setup.beatmapKey.characteristic.SerializedName();
+      string difficulty = setup.beatmapKey.difficulty.SerializedName();
+#elif NOT_BEFORE_1_36_2
       var preview = setup.beatmapLevel;
       string characteristic = setup.beatmapKey.beatmapCharacteristic.serializedName;
       string difficulty = setup.beatmapKey.difficulty.SerializedName();

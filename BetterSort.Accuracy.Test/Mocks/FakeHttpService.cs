@@ -74,6 +74,34 @@ namespace BetterSort.Accuracy.Test.Mocks {
       throw new NotImplementedException();
     }
 
+#if NOT_BEFORE_1_47_0
+    public int Timeout { get; set; }
+
+    public Task<IHttpResponse> GetAsync(string url, int timeout, IProgress<float>? progress, CancellationToken? cancellationToken) {
+      return GetAsync(url, progress, cancellationToken);
+    }
+
+    public Task<IHttpResponse> DeleteAsync(string url, int timeout, CancellationToken? cancellationToken) {
+      throw new NotImplementedException();
+    }
+
+    public Task<IHttpResponse> PatchAsync(string url, int timeout, object? body, CancellationToken? cancellationToken) {
+      throw new NotImplementedException();
+    }
+
+    public Task<IHttpResponse> PostAsync(string url, int timeout, object? body, CancellationToken? cancellationToken) {
+      throw new NotImplementedException();
+    }
+
+    public Task<IHttpResponse> PutAsync(string url, int timeout, object? body, CancellationToken? cancellationToken) {
+      throw new NotImplementedException();
+    }
+
+    public Task<IHttpResponse> SendAsync(HTTPMethod method, string url, int timeout, string? body, IDictionary<string, string>? withHeaders, IProgress<float>? downloadProgress, CancellationToken? cancellationToken) {
+      throw new NotImplementedException();
+    }
+#endif
+
     private static byte[] GetHash(string inputString) {
       using HashAlgorithm algorithm = SHA256.Create();
       return algorithm.ComputeHash(Encoding.UTF8.GetBytes(inputString));

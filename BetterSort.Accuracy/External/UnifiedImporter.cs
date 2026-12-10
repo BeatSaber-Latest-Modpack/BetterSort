@@ -51,8 +51,10 @@ namespace BetterSort.Accuracy.External {
       for (int i = 0; i < 3; i++) {
         var response = await http.GetAsync(url).ConfigureAwait(false);
         if (!response.Successful) {
+#if DEBUG
           string? error = await response.Error().ConfigureAwait(false);
-          logger.Error($"http request was not successful: {response.Code} {error}");
+          logger.Debug($"http request was not successful: {response.Code} {error}");
+#endif
           await Task.Delay((int)Math.Pow(2, i + 1)).ConfigureAwait(false);
           continue;
         }
@@ -101,7 +103,9 @@ namespace BetterSort.Accuracy.External {
         }
 
         try {
-          logger.Info($"Importing {importer.GetType().Name} score page {page}.");
+#if DEBUG
+          logger.Debug($"Importing {importer.GetType().Name} score page {page}.");
+#endif
 
           string url = importer.GetRecordUrl(playerId, page);
           string? json = await GetJsonWithRetry(url).ConfigureAwait(false);
@@ -111,9 +115,11 @@ namespace BetterSort.Accuracy.External {
           }
 
           var (records, paging, log) = importer.ToBestRecords(json);
+#if DEBUG
           if (log != null) {
-            logger.Warn(log);
+            logger.Debug(log);
           }
+#endif
           result.AddRange(records);
 
           int maxPage = (int)Math.Ceiling((double)paging.Total / paging.ItemsPerPage);
