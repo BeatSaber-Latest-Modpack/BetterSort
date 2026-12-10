@@ -85,7 +85,7 @@
   </PropertyGroup>
   <PropertyGroup Condition="$([MSBuild]::VersionGreaterThanOrEquals('$(GameVersion)', '1.47.0'))">
     <DefineConstants>$(DefineConstants);NOT_BEFORE_1_47_0</DefineConstants>
-    <BeatmodsPatchNumber>4</BeatmodsPatchNumber>
+    <BeatmodsPatchNumber>3</BeatmodsPatchNumber><!-- modpack: keep the pre-fork version (2.3.3 / 3.2.3) -->
   </PropertyGroup>
 
   <Target Name="AddToSearchPaths" BeforeTargets="ResolveAssemblyReferences">  

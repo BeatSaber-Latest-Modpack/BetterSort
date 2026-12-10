@@ -78,7 +78,7 @@
     <PluginId>BetterSort.LastPlayed</PluginId>
     <PluginName>BetterSort.LastPlayed</PluginName>
     <Authors>nanikit</Authors>
-    <Version>3.2.$(BeatmodsPatchNumber)</Version>
+    <Version>3.2.$(BeatmodsPatchNumber)+modpack.1</Version>
     <Description>Add last played date sort to BetterSongList</Description>
   </PropertyGroup>
 
