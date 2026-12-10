@@ -22,7 +22,11 @@ namespace BetterSort.LastPlayed.Sorter {
           int logOfDifference = (int)(Math.Log(Math.Max(1, seconds) + logOffset, logBase) - Math.Log(logOffset + 1, logBase));
           if (lastLogOfUnixDifference < logOfDifference) {
             lastLogOfUnixDifference = logOfDifference;
-            legend.Add((FormatTimeLabel(lastPlayedDate.Time, difference), i));
+            string label = FormatTimeLabel(lastPlayedDate.Time, difference);
+            // Consecutive identical labels are useless and waste the scrollbar space.
+            if (legend.Count == 0 || legend[legend.Count - 1].Item1 != label) {
+              legend.Add((label, i));
+            }
           }
         }
         else {
@@ -34,6 +38,7 @@ namespace BetterSort.LastPlayed.Sorter {
       return legend;
     }
 
+    // Labels must stay within ~5 characters, otherwise they wrap and overlap in the scrollbar.
     private static string FormatTimeLabel(DateTime instant, TimeSpan difference) {
       if (difference.TotalDays < 1) {
         return $"{instant:HH:mm}";
@@ -45,7 +50,7 @@ namespace BetterSort.LastPlayed.Sorter {
         return $"{instant:MM-dd}";
       }
       else {
-        return $"{instant:yyyy-MM}";
+        return $"{instant:yyyy}";
       }
     }
   }

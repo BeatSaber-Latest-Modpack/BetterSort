@@ -38,9 +38,13 @@ namespace BetterSort.Accuracy.External {
           return;
         }
         string name = "beatmapLevels";
-        var field = AccessTools.DeclaredField(type, name);
+        // Plain reflection: AccessTools.DeclaredField logs its own Harmony warning when the field is missing.
+        var field = type.GetField(name, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
         if (field == null) {
-          logger.Warn($"{nameof(SetPlaylistItem)}: field {name} is not found");
+          // Expected with recent PlaylistManager versions, which no longer need this.
+#if DEBUG
+          logger.Debug($"{nameof(SetPlaylistItem)}: field {name} is not found");
+#endif
           _hasPlaylistManager = false;
           return;
         }
