@@ -123,7 +123,7 @@ namespace BetterSort.Accuracy.Test.Mocks {
     public string? Response { get; set; }
     public bool Successful { get; set; }
 
-    public Dictionary<string, string> Headers => throw new NotImplementedException();
+    public Dictionary<string, string> Headers { get; set; } = [];
 
     public Task<string?> Error() {
       return Task.FromResult(ErrorString);

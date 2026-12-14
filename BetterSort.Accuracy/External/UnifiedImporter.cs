@@ -60,10 +60,20 @@ namespace BetterSort.Accuracy.External {
     }
 
     private async Task<string?> GetJsonWithRetry(string url, string description) {
+      int rateLimitCount = 0;
       for (int i = 0; i < 3; i++) {
         _disposal.Token.ThrowIfCancellationRequested();
         var response = await http.GetAsync(url, cancellationToken: _disposal.Token).ConfigureAwait(false);
         _disposal.Token.ThrowIfCancellationRequested();
+
+        if (response.Code == 429 && rateLimitCount < 10) {
+          rateLimitCount++;
+          i--;
+          var delay = GetRetryDelay(response);
+          logger.Debug($"Rate limited on {description}. Wait {delay.TotalSeconds} seconds.");
+          await Task.Delay(delay, _disposal.Token).ConfigureAwait(false);
+          continue;
+        }
 
         if (!response.Successful) {
           logger.Warn($"Request for {description} failed with status {response.Code}.");
@@ -76,6 +86,13 @@ namespace BetterSort.Accuracy.External {
 
       logger.Warn($"Request keeps failing. Stop collecting scores.");
       return null;
+    }
+
+    private static TimeSpan GetRetryDelay(IHttpResponse response) {
+      string? value = response.Headers?
+        .FirstOrDefault(x => x.Key.Equals("Retry-After", StringComparison.OrdinalIgnoreCase)).Value;
+      int seconds = int.TryParse(value, out int parsed) ? parsed : 10;
+      return TimeSpan.FromSeconds(Math.Min(Math.Max(seconds, 1), 60));
     }
 
     private async Task<List<OnlineBestRecord>> ImportRecords() {
