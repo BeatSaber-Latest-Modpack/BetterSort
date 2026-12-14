@@ -22,7 +22,10 @@ namespace BetterSort.LastPlayed.Sorter {
           int logOfDifference = (int)(Math.Log(Math.Max(1, seconds) + logOffset, logBase) - Math.Log(logOffset + 1, logBase));
           if (lastLogOfUnixDifference < logOfDifference) {
             lastLogOfUnixDifference = logOfDifference;
-            legend.Add((FormatTimeLabel(lastPlayedDate.Time, difference), i));
+            string label = FormatTimeLabel(lastPlayedDate.Time, difference);
+            if (legend.Count == 0 || legend[legend.Count - 1].Item1 != label) {
+              legend.Add((label, i));
+            }
           }
         }
         else {
@@ -45,7 +48,7 @@ namespace BetterSort.LastPlayed.Sorter {
         return $"{instant:MM-dd}";
       }
       else {
-        return $"{instant:yyyy-MM}";
+        return $"{instant:yyyy}";
       }
     }
   }
