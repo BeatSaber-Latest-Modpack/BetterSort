@@ -174,7 +174,9 @@ namespace BetterSort.Accuracy.External {
     private void UpdateVisibility() {
       bool shouldShow = _isMenuScene && _hasMessage;
       SetVisibility(shouldShow);
-      _logger.Info($"shouldShow: {shouldShow}, _isMenuScene: {_isMenuScene}, _hasMessage: {_hasMessage}");
+#if DEBUG
+      _logger.Debug($"shouldShow: {shouldShow}, _isMenuScene: {_isMenuScene}, _hasMessage: {_hasMessage}");
+#endif
     }
 
     private void SetVisibility(bool value) {

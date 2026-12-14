@@ -38,9 +38,11 @@ namespace BetterSort.Accuracy.External {
           return;
         }
         string name = "beatmapLevels";
-        var field = AccessTools.DeclaredField(type, name);
+        var field = type.GetField(name, BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.DeclaredOnly);
         if (field == null) {
-          logger.Warn($"{nameof(SetPlaylistItem)}: field {name} is not found");
+#if DEBUG
+          logger.Debug($"{nameof(SetPlaylistItem)}: field {name} is not found");
+#endif
           _hasPlaylistManager = false;
           return;
         }
