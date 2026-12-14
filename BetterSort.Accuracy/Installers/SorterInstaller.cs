@@ -11,7 +11,7 @@ namespace BetterSort.Accuracy.Installers {
     public override void InstallBindings() {
       Container.BindInterfacesAndSelfTo<ScoresaberBest>().AsSingle();
       Container.BindInterfacesAndSelfTo<BeatleaderBest>().AsSingle();
-      Container.Bind<UnifiedImporter>().AsSingle();
+      Container.BindInterfacesAndSelfTo<UnifiedImporter>().AsSingle();
       Container.BindInterfacesAndSelfTo<AccuracyRepository>().AsSingle();
 
       Container.Bind<AccuracySorter>().AsSingle();

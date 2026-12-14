@@ -28,7 +28,7 @@ namespace BetterSort.Accuracy.External {
 
   internal record TextProperties(Vector2 Position, Vector2 Size, float FontSizeMax);
 
-  public class ProgressBar(SiraLog logger) : MonoBehaviour, IProgressBar {
+  public class ProgressBar(SiraLog logger) : MonoBehaviour, IProgressBar, IDisposable {
     private static readonly Vector3 Position = new(-1.25f, 0.15f, 3);
     private static readonly Vector3 Rotation = new(80, 336, 0);
     private static readonly Vector3 Scale = new(0.01f, 0.01f, 0.01f);
@@ -52,6 +52,19 @@ namespace BetterSort.Accuracy.External {
 
     private bool _hasMessage;
     private bool _isMenuScene;
+    private bool _isDisposed;
+
+    public void Dispose() {
+      if (_isDisposed) {
+        return;
+      }
+      _isDisposed = true;
+
+      BSEvents.lateMenuSceneLoadedFresh -= HandleMenuLoadedFresh;
+      if (this != null) {
+        Destroy(gameObject);
+      }
+    }
 
     public Task SetMessage(ProgressMessage? message) {
       return UnityMainThreadTaskScheduler.Factory.StartNew(() => UpdateUi(message));
@@ -94,15 +107,7 @@ namespace BetterSort.Accuracy.External {
 
         DontDestroyOnLoad(gameObject);
 
-        BSEvents.lateMenuSceneLoadedFresh += (_) => {
-          try {
-            _logger.Info("Initializing...");
-            Initialize();
-          }
-          catch (Exception exception) {
-            _logger.Error(exception);
-          }
-        };
+        BSEvents.lateMenuSceneLoadedFresh += HandleMenuLoadedFresh;
       }
       catch (Exception exception) {
         _logger.Error(exception);
@@ -119,7 +124,25 @@ namespace BetterSort.Accuracy.External {
       SceneManager.activeSceneChanged -= SceneManagerOnActiveSceneChanged;
     }
 
+#if NOT_BEFORE_1_46_0
+    private void HandleMenuLoadedFresh(ScenesTransitionSetupData _) {
+#else
+    private void HandleMenuLoadedFresh(ScenesTransitionSetupDataSO _) {
+#endif
+      try {
+        _logger.Info("Initializing...");
+        Initialize();
+      }
+      catch (Exception exception) {
+        _logger.Error(exception);
+      }
+    }
+
     private void UpdateUi(ProgressMessage? message) {
+      if (_isDisposed) {
+        return;
+      }
+
       StopAllCoroutines();
 
       if (message is null) {

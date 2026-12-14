@@ -3,13 +3,15 @@ using SiraUtil.Web;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace BetterSort.Accuracy.External {
 
   public class UnifiedImporter(
     SiraLog logger, List<IScoreSource> importers, IAccuracyRepository repository,
-    ILeaderboardId boardId, IHttpService http, IProgressBar progress) {
+    ILeaderboardId boardId, IHttpService http, IProgressBar progress) : IDisposable {
+    private readonly CancellationTokenSource _disposal = new();
     private int _totalPages;
     private int _fetchedPages;
 
@@ -17,8 +19,17 @@ namespace BetterSort.Accuracy.External {
       string? importReason = await GetImportReason().ConfigureAwait(false);
       if (importReason != null) {
         logger.Info(importReason);
-        await ImportAndSave().ConfigureAwait(false);
+        try {
+          await ImportAndSave().ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (_disposal.IsCancellationRequested) {
+          logger.Info("Import is canceled because the menu is restarting.");
+        }
       }
+    }
+
+    public void Dispose() {
+      _disposal.Cancel();
     }
 
     public async Task<string?> GetImportReason() {
@@ -37,6 +48,7 @@ namespace BetterSort.Accuracy.External {
 
     private async Task ImportAndSave() {
       var records = await CollectRecordsFromOnline().ConfigureAwait(false);
+      _disposal.Token.ThrowIfCancellationRequested();
       await repository.Save(records).ConfigureAwait(false);
     }
 
@@ -49,11 +61,14 @@ namespace BetterSort.Accuracy.External {
 
     private async Task<string?> GetJsonWithRetry(string url) {
       for (int i = 0; i < 3; i++) {
-        var response = await http.GetAsync(url).ConfigureAwait(false);
+        _disposal.Token.ThrowIfCancellationRequested();
+        var response = await http.GetAsync(url, cancellationToken: _disposal.Token).ConfigureAwait(false);
+        _disposal.Token.ThrowIfCancellationRequested();
+
         if (!response.Successful) {
           string? error = await response.Error().ConfigureAwait(false);
           logger.Error($"http request was not successful: {response.Code} {error}");
-          await Task.Delay((int)Math.Pow(2, i + 1)).ConfigureAwait(false);
+          await Task.Delay((int)Math.Pow(2, i + 1), _disposal.Token).ConfigureAwait(false);
           continue;
         }
 
@@ -76,7 +91,7 @@ namespace BetterSort.Accuracy.External {
       try {
         await Task.WhenAll(imports).ConfigureAwait(false);
       }
-      catch (Exception ex) {
+      catch (Exception ex) when (!_disposal.IsCancellationRequested) {
         logger.Error(ex);
       }
 
@@ -138,7 +153,7 @@ namespace BetterSort.Accuracy.External {
           };
           _ = progress.SetMessage(message);
         }
-        catch (Exception exception) {
+        catch (Exception exception) when (!_disposal.IsCancellationRequested) {
           failureCount++;
           logger.Error(exception);
         }
