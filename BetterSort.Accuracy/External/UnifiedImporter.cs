@@ -92,9 +92,10 @@ namespace BetterSort.Accuracy.External {
     private async Task<List<OnlineBestRecord>> GetPlayerBests(IScoreSource importer, string playerId) {
       var result = new List<OnlineBestRecord>();
       int failureCount = 0;
+      bool isTotalCounted = false;
       var message = new ProgressMessage("BetterSort.Accuracy", "Importing records from BL and SS", "", 0, TimeSpan.MaxValue);
 
-      for (int page = 0; ; page++) {
+      for (int page = 1; ; page++) {
         if (failureCount > 3) {
           logger.Warn($"Too many failures. Stop importing {importer.GetType().Name} score.");
           break;
@@ -127,7 +128,8 @@ namespace BetterSort.Accuracy.External {
           }
 
           _fetchedPages++;
-          if (page == 1) {
+          if (!isTotalCounted) {
+            isTotalCounted = true;
             _totalPages += maxPage;
           }
           message = message with {
