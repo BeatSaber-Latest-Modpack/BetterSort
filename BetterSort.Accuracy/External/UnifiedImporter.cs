@@ -59,16 +59,15 @@ namespace BetterSort.Accuracy.External {
       return sorterData;
     }
 
-    private async Task<string?> GetJsonWithRetry(string url) {
+    private async Task<string?> GetJsonWithRetry(string url, string description) {
       for (int i = 0; i < 3; i++) {
         _disposal.Token.ThrowIfCancellationRequested();
         var response = await http.GetAsync(url, cancellationToken: _disposal.Token).ConfigureAwait(false);
         _disposal.Token.ThrowIfCancellationRequested();
 
         if (!response.Successful) {
-          string? error = await response.Error().ConfigureAwait(false);
-          logger.Error($"http request was not successful: {response.Code} {error}");
-          await Task.Delay((int)Math.Pow(2, i + 1), _disposal.Token).ConfigureAwait(false);
+          logger.Warn($"Request for {description} failed with status {response.Code}.");
+          await Task.Delay(TimeSpan.FromSeconds(Math.Pow(2, i)), _disposal.Token).ConfigureAwait(false);
           continue;
         }
 
@@ -122,7 +121,7 @@ namespace BetterSort.Accuracy.External {
 #endif
 
           string url = importer.GetRecordUrl(playerId, page);
-          string? json = await GetJsonWithRetry(url).ConfigureAwait(false);
+          string? json = await GetJsonWithRetry(url, $"{importer.GetType().Name} score page {page}").ConfigureAwait(false);
           if (json == null) {
             failureCount++;
             continue;
