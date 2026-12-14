@@ -10,7 +10,7 @@ namespace BetterSort.Accuracy.External {
   public class ScoresaberBest : IScoreSource {
 
     public string GetRecordUrl(string playerId, int page) {
-      return $"https://scoresaber.com/api/player/{playerId}/scores?page={page}&sort=recent";
+      return $"https://scoresaber.com/api/player/{playerId}/scores?page={page}&limit=100&sort=recent";
     }
 
     public (List<OnlineBestRecord> Records, PagingMetadata Paging, string? Log) ToBestRecords(string json) {

@@ -10,7 +10,7 @@ namespace BetterSort.Accuracy.External {
   internal class BeatleaderBest : IScoreSource {
 
     public string GetRecordUrl(string playerId, int page) {
-      return $"https://api.beatleader.xyz/player/{playerId}/scores?page={page}&sortBy=date&order=desc";
+      return $"https://api.beatleader.xyz/player/{playerId}/scores?page={page}&count=100&sortBy=date&order=desc";
     }
 
     public (List<OnlineBestRecord> Records, PagingMetadata Paging, string? Log) ToBestRecords(string json) {

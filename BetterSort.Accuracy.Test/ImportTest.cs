@@ -13,7 +13,7 @@ namespace BetterSort.Accuracy.Test {
       var beatLeader = new BeatleaderBest();
       string url = beatLeader.GetRecordUrl(MockId.QuitUserId, 1);
 
-      Assert.AreEqual(url, $"https://api.beatleader.xyz/player/{MockId.QuitUserId}/scores?page=1&sortBy=date&order=desc");
+      Assert.AreEqual(url, $"https://api.beatleader.xyz/player/{MockId.QuitUserId}/scores?page=1&count=100&sortBy=date&order=desc");
 
       string json = File.ReadAllText(@"..\..\Data\beatleader_scores.json");
       var (Records, Paging, Log) = beatLeader.ToBestRecords(json);
@@ -32,7 +32,7 @@ namespace BetterSort.Accuracy.Test {
       var scoresaber = new ScoresaberBest();
       string url = scoresaber.GetRecordUrl(MockId.QuitUserId, 1);
 
-      Assert.AreEqual(url, $"https://scoresaber.com/api/player/{MockId.QuitUserId}/scores?page=1&sort=recent");
+      Assert.AreEqual(url, $"https://scoresaber.com/api/player/{MockId.QuitUserId}/scores?page=1&limit=100&sort=recent");
 
       string json = File.ReadAllText(@"..\..\Data\scoresaber_scores.json");
       var (Records, Paging, Log) = scoresaber.ToBestRecords(json);
